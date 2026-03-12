@@ -1700,7 +1700,8 @@ async function loadChat(userId) {
     
     messages.forEach(msg => {
         const isSent = msg.sender_id === currentUser.id;
-        const canRecall = isSent && !msg.is_recalled && !msg.is_read &&
+        // 移除已读检查，只要是2分钟内且未撤回就可以撤回
+        const canRecall = isSent && !msg.is_recalled &&
             (new Date() - new Date(msg.created_at)) / 60000 <= 2;
         
         const messageDiv = document.createElement('div');
@@ -1730,16 +1731,37 @@ async function loadChat(userId) {
         
         messageDiv.appendChild(bubble);
         
+        // 添加撤回按钮（默认隐藏）
         if (canRecall) {
             const recallBtn = document.createElement('button');
             recallBtn.className = 'recall-btn';
+            recallBtn.style.display = 'none'; // 默认隐藏
             recallBtn.textContent = '撤回';
-            recallBtn.onclick = () => recallMessage(msg.id, messageDiv);
+            recallBtn.onclick = (e) => {
+                e.stopPropagation();
+                recallMessage(msg.id, messageDiv);
+            };
             messageDiv.appendChild(recallBtn);
+            
+            // 点击消息气泡显示/隐藏撤回按钮
+            bubble.onclick = (e) => {
+                e.stopPropagation();
+                // 先隐藏所有撤回按钮
+                document.querySelectorAll('.recall-btn').forEach(btn => btn.style.display = 'none');
+                // 显示当前消息的撤回按钮
+                recallBtn.style.display = 'block';
+            };
         }
         
         messagesContainer.appendChild(messageDiv);
     });
+    
+    // 点击聊天区域其他地方隐藏撤回按钮
+    messagesContainer.onclick = (e) => {
+        if (!e.target.closest('.message-bubble') && !e.target.closest('.recall-btn')) {
+            document.querySelectorAll('.recall-btn').forEach(btn => btn.style.display = 'none');
+        }
+    };
     
     // 创建输入区域
     const inputArea = document.createElement('div');
@@ -1892,7 +1914,8 @@ async function refreshMessages(userId) {
             }
             
             const isSent = msg.sender_id === currentUser.id;
-            const canRecall = isSent && !msg.is_recalled && !msg.is_read &&
+            // 移除已读检查，只要是2分钟内且未撤回就可以撤回
+            const canRecall = isSent && !msg.is_recalled &&
                 (new Date() - new Date(msg.created_at)) / 60000 <= 2;
             
             const messageDiv = document.createElement('div');
@@ -1922,12 +1945,26 @@ async function refreshMessages(userId) {
             
             messageDiv.appendChild(bubble);
             
+            // 添加撤回按钮（默认隐藏）
             if (canRecall) {
                 const recallBtn = document.createElement('button');
                 recallBtn.className = 'recall-btn';
+                recallBtn.style.display = 'none'; // 默认隐藏
                 recallBtn.textContent = '撤回';
-                recallBtn.onclick = () => recallMessage(msg.id, messageDiv);
+                recallBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    recallMessage(msg.id, messageDiv);
+                };
                 messageDiv.appendChild(recallBtn);
+                
+                // 点击消息气泡显示/隐藏撤回按钮
+                bubble.onclick = (e) => {
+                    e.stopPropagation();
+                    // 先隐藏所有撤回按钮
+                    document.querySelectorAll('.recall-btn').forEach(btn => btn.style.display = 'none');
+                    // 显示当前消息的撤回按钮
+                    recallBtn.style.display = 'block';
+                };
             }
             
             fragment.appendChild(messageDiv);
@@ -1940,7 +1977,8 @@ async function refreshMessages(userId) {
         container.innerHTML = '';
         messages.forEach(msg => {
             const isSent = msg.sender_id === currentUser.id;
-            const canRecall = isSent && !msg.is_recalled && !msg.is_read &&
+            // 移除已读检查，只要是2分钟内且未撤回就可以撤回
+            const canRecall = isSent && !msg.is_recalled &&
                 (new Date() - new Date(msg.created_at)) / 60000 <= 2;
             
             const messageDiv = document.createElement('div');
@@ -1970,12 +2008,26 @@ async function refreshMessages(userId) {
             
             messageDiv.appendChild(bubble);
             
+            // 添加撤回按钮（默认隐藏）
             if (canRecall) {
                 const recallBtn = document.createElement('button');
                 recallBtn.className = 'recall-btn';
+                recallBtn.style.display = 'none'; // 默认隐藏
                 recallBtn.textContent = '撤回';
-                recallBtn.onclick = () => recallMessage(msg.id, messageDiv);
+                recallBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    recallMessage(msg.id, messageDiv);
+                };
                 messageDiv.appendChild(recallBtn);
+                
+                // 点击消息气泡显示/隐藏撤回按钮
+                bubble.onclick = (e) => {
+                    e.stopPropagation();
+                    // 先隐藏所有撤回按钮
+                    document.querySelectorAll('.recall-btn').forEach(btn => btn.style.display = 'none');
+                    // 显示当前消息的撤回按钮
+                    recallBtn.style.display = 'block';
+                };
             }
             
             container.appendChild(messageDiv);
@@ -2012,16 +2064,26 @@ async function sendMessage() {
     if (!container) return;
     
     const tempId = 'temp-' + Date.now();
-    const messageHtml = `
-        <div class="message sent" id="${tempId}">
-            <div class="message-bubble">
-                ${escapeHtml(text)}
-                <div class="message-time sending-indicator">发送中...</div>
-            </div>
-        </div>
-    `;
     
-    container.insertAdjacentHTML('beforeend', messageHtml);
+    // 创建消息元素（使用DOM方式而不是HTML字符串）
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message sent';
+    messageDiv.id = tempId;
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    
+    const messageText = document.createElement('span');
+    messageText.textContent = text;
+    bubble.appendChild(messageText);
+    
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'message-time sending-indicator';
+    timeDiv.textContent = '发送中...';
+    bubble.appendChild(timeDiv);
+    
+    messageDiv.appendChild(bubble);
+    container.appendChild(messageDiv);
     scrollToBottom();
     
     console.log(`📤 发送消息给用户 ${currentChatUserId}: "${text}"`);
@@ -2039,7 +2101,7 @@ async function sendMessage() {
         if (result) {
             console.log('✅ 消息发送成功，消息ID:', result.messageId);
             
-            // 更新临时消息的时间戳
+            // 更新临时消息的时间戳和ID
             const tempMsg = document.getElementById(tempId);
             if (tempMsg) {
                 const timeEl = tempMsg.querySelector('.message-time');
@@ -2047,7 +2109,32 @@ async function sendMessage() {
                     timeEl.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
                     timeEl.classList.remove('sending-indicator');
                 }
-                tempMsg.removeAttribute('id'); // 移除临时ID
+                
+                // 更新为真实消息ID
+                tempMsg.id = `msg-${result.messageId}`;
+                
+                // 添加撤回按钮（默认隐藏）
+                const recallBtn = document.createElement('button');
+                recallBtn.className = 'recall-btn';
+                recallBtn.style.display = 'none';
+                recallBtn.textContent = '撤回';
+                recallBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    recallMessage(result.messageId, tempMsg);
+                };
+                tempMsg.appendChild(recallBtn);
+                
+                // 点击消息气泡显示/隐藏撤回按钮
+                const bubbleEl = tempMsg.querySelector('.message-bubble');
+                if (bubbleEl) {
+                    bubbleEl.onclick = (e) => {
+                        e.stopPropagation();
+                        // 先隐藏所有撤回按钮
+                        document.querySelectorAll('.recall-btn').forEach(btn => btn.style.display = 'none');
+                        // 显示当前消息的撤回按钮
+                        recallBtn.style.display = 'block';
+                    };
+                }
             }
         } else {
             throw new Error('发送失败');
@@ -2055,7 +2142,7 @@ async function sendMessage() {
     } catch (error) {
         console.error('❌ 消息发送失败:', error);
         
-        // 失败时标记消息并自动重试
+        // 失败时标记消息
         const tempMsg = document.getElementById(tempId);
         if (tempMsg) {
             const timeEl = tempMsg.querySelector('.message-time');
@@ -3027,9 +3114,20 @@ async function recallMessage(messageId, messageElement) {
                     <div class="message-time">${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</div>
                 `;
                 bubble.style.background = '#f0f0f0';
+                // 移除点击事件
+                bubble.onclick = null;
             }
             
-            alert('消息已撤回');
+            // 移除撤回按钮
+            const recallBtn = messageElement.querySelector('.recall-btn');
+            if (recallBtn) {
+                recallBtn.remove();
+            }
+            
+            // 刷新对话列表，更新最后一条消息的显示
+            await loadConversations();
+            
+            Toast.success('消息已撤回');
         }
     } catch (error) {
         console.error('撤回消息错误:', error);
@@ -3044,8 +3142,8 @@ function canRecallMessage(message) {
     // 已撤回的消息不能再撤回
     if (message.is_recalled) return false;
     
-    // 已读的消息不能撤回
-    if (message.is_read) return false;
+    // 移除已读检查 - 发送者应该可以撤回自己的消息，不管对方是否已读
+    // if (message.is_read) return false;
     
     // 超过2分钟不能撤回
     const now = new Date();
