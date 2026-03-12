@@ -1216,63 +1216,6 @@ app.post('/api/match', authenticateToken, async (req, res) => {
         } else {
             // 只有一方喜欢，等待对方回应
             console.log(`⏳ 用户 ${req.user.id} 喜欢了用户 ${matchedUserId}，等待对方回应`);
-
-// 撤回消息
-app.post('/api/messages/:messageId/recall', authenticateToken, async (req, res) => {
-    try {
-        const messageId = parseInt(req.params.messageId);
-        
-        // 获取消息信息
-        const [messages] = await pool.query(
-            'SELECT * FROM messages WHERE id = ? AND sender_id = ?',
-            [messageId, req.user.id]
-        );
-        
-        if (messages.length === 0) {
-            return res.status(404).json({ error: '消息不存在或无权撤回' });
-        }
-        
-        const message = messages[0];
-        
-        // 检查是否已撤回
-        if (message.is_recalled) {
-            return res.status(400).json({ error: '消息已经撤回过了' });
-        }
-        
-        // 检查是否超过2分钟
-        const now = new Date();
-        const createdAt = new Date(message.created_at);
-        const diffMinutes = (now - createdAt) / 60000;
-        
-        if (diffMinutes > 2) {
-            return res.status(400).json({ error: '超过2分钟，无法撤回' });
-        }
-        
-        // 检查是否已读
-        if (message.is_read) {
-            return res.status(400).json({ error: '对方已读，无法撤回' });
-        }
-        
-        // 撤回消息
-        await pool.query(
-            'UPDATE messages SET is_recalled = TRUE, recalled_at = NOW() WHERE id = ?',
-            [messageId]
-        );
-        
-        console.log(`↩️ 用户 ${req.user.id} 撤回了消息 ${messageId}`);
-        
-        // 通知对方消息已撤回
-        sendRealtimeNotification(message.receiver_id, 'message_recalled', {
-            messageId: messageId,
-            senderId: req.user.id
-        });
-        
-        res.json({ message: '消息已撤回' });
-    } catch (error) {
-        console.error('撤回消息错误:', error);
-        res.status(500).json({ error: '撤回消息失败' });
-    }
-});
             res.json({ matched: false, action: 'like' });
         }
     } catch (error) {
@@ -1364,7 +1307,14 @@ app.get('/api/conversations', authenticateToken, async (req, res) => {
         await pool.query('UPDATE users SET last_active = CURRENT_TIMESTAMP WHERE id = ?', [req.user.id]);
         
         const [conversations] = await pool.query(`
-            SELECT c.*, u.name, u.photo, u.age, u.last_active,
+            SELECT c.id, c.user_id, c.other_user_id, c.last_message_time,
+                   u.name, u.photo, u.age, u.last_active,
+                   (SELECT message FROM messages
+                    WHERE ((sender_id = c.user_id AND receiver_id = c.other_user_id)
+                       OR (sender_id = c.other_user_id AND receiver_id = c.user_id))
+                    AND is_recalled = FALSE
+                    ORDER BY created_at DESC
+                    LIMIT 1) as last_message,
                    (SELECT COUNT(*) FROM messages
                     WHERE receiver_id = ?
                     AND sender_id = c.other_user_id
@@ -1589,6 +1539,58 @@ app.get('/api/unread-count', authenticateToken, async (req, res) => {
         console.error('获取未读数量错误:', error);
         res.status(500).json({ error: '获取未读数量失败' });
     }
+// 撤回消息
+app.post('/api/messages/:messageId/recall', authenticateToken, async (req, res) => {
+    try {
+        const messageId = parseInt(req.params.messageId);
+        
+        // 获取消息信息
+        const [messages] = await pool.query(
+            'SELECT * FROM messages WHERE id = ? AND sender_id = ?',
+            [messageId, req.user.id]
+        );
+        
+        if (messages.length === 0) {
+            return res.status(404).json({ error: '消息不存在或无权撤回' });
+        }
+        
+        const message = messages[0];
+        
+        // 检查是否已撤回
+        if (message.is_recalled) {
+            return res.status(400).json({ error: '消息已经撤回过了' });
+        }
+        
+        // 检查是否超过2分钟
+        const now = new Date();
+        const createdAt = new Date(message.created_at);
+        const diffMinutes = (now - createdAt) / 60000;
+        
+        if (diffMinutes > 2) {
+            return res.status(400).json({ error: '超过2分钟，无法撤回' });
+        }
+        
+        // 撤回消息（不检查是否已读）
+        await pool.query(
+            'UPDATE messages SET is_recalled = TRUE, recalled_at = NOW() WHERE id = ?',
+            [messageId]
+        );
+        
+        console.log(`↩️ 用户 ${req.user.id} 撤回了消息 ${messageId}`);
+        
+        // 通知对方消息已撤回
+        sendRealtimeNotification(message.receiver_id, 'message_recalled', {
+            messageId: messageId,
+            senderId: req.user.id
+        });
+        
+        res.json({ message: '消息已撤回' });
+    } catch (error) {
+        console.error('撤回消息错误:', error);
+        res.status(500).json({ error: '撤回消息失败' });
+    }
+});
+
 });
 
 // ==================== WebSocket连接管理 ====================
