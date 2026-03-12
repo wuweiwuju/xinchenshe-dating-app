@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>星辰社 - 遇见对的人</title>
+    
+    <!-- PWA配置 -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="星辰社">
+    
+    <!-- iOS图标 -->
+    <link rel="apple-touch-icon" href="/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="96x96" href="/icon-96x96.png">
+    <link rel="apple-touch-icon" sizes="128x128" href="/icon-128x128.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="384x384" href="/icon-384x384.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512x512.png">
+    
+    <!-- Android/Chrome图标 -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png">
+    
+    <!-- 描述 -->
+    <meta name="description" content="星辰社 - 遇见对的人，从这里开始">
+    <meta name="keywords" content="交友,社交,约会,聊天">
+    
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/poke-modal-styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="logo">🌟 星辰社</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-page="discover">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-text">发现</span>
+                </a>
+                <a href="#" class="nav-link" data-page="matches">
+                    <span class="nav-icon">❤️</span>
+                    <span class="nav-text">匹配</span>
+                </a>
+                <a href="#" class="nav-link" data-page="messages">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">消息</span>
+                </a>
+                <a href="#" class="nav-link" data-page="profile">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">我的</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 发现页面 -->
+            <div id="discover-page" class="page active">
+                <div class="card-container">
+                    <div class="profile-card" id="current-card">
+                        <div class="card-image">
+                            <img src="" alt="用户照片" id="card-photo">
+                            <div class="match-score-badge" id="match-score-badge">
+                                <div class="match-score-circle">
+                                    <svg class="match-score-ring" width="80" height="80">
+                                        <circle class="match-score-ring-bg" cx="40" cy="40" r="35" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="6"/>
+                                        <circle class="match-score-ring-progress" cx="40" cy="40" r="35" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="220" stroke-dashoffset="220"/>
+                                    </svg>
+                                    <div class="match-score-text">
+                                        <span class="match-score-number">0</span>%
+                                    </div>
+                                </div>
+                                <div class="match-score-label">匹配度</div>
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <h2 class="card-name"></h2>
+                            <p class="card-age"></p>
+                            <p class="card-location"></p>
+                            <p class="card-bio"></p>
+                            <div class="card-tags"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-btn dislike" id="dislike-btn" data-tooltip="不喜欢">
+                            <span>✕</span>
+                        </button>
+                        <button class="action-btn poke" id="poke-btn" data-tooltip="戳一戳 💫">
+                            <span>💫</span>
+                        </button>
+                        <button class="action-btn superlike" id="superlike-btn" data-tooltip="收藏 ⭐">
+                            <span>★</span>
+                        </button>
+                        <button class="action-btn like" id="like-btn" data-tooltip="喜欢 ❤️">
+                            <span>❤</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 匹配页面 -->
+            <div id="matches-page" class="page">
+                <!-- 标签切换 - 增强版 -->
+                <div class="matches-tabs">
+                    <button class="matches-tab active" data-tab="matches" onclick="switchMatchesTab('matches')">
+                        <span>❤️ 互相喜欢</span>
+                        <span class="tab-count" id="matches-count">0</span>
+                    </button>
+                    <button class="matches-tab" data-tab="favorites" onclick="switchMatchesTab('favorites')">
+                        <span>⭐ 我的收藏</span>
+                        <span class="tab-count" id="favorites-count">0</span>
+                    </button>
+                    <button class="matches-tab" data-tab="liked-by" onclick="switchMatchesTab('liked-by')">
+                        <span>💝 喜欢我的</span>
+                        <span class="tab-count" id="liked-by-count">0</span>
+                    </button>
+                </div>
+                
+                <!-- 互相喜欢列表 -->
+                <div class="matches-content active" id="matches-content">
+                    <div class="matches-grid" id="matches-grid">
+                        <!-- 匹配的用户卡片将动态添加 -->
+                    </div>
+                </div>
+                
+                <!-- 收藏列表 -->
+                <div class="matches-content" id="favorites-content">
+                    <div class="matches-grid" id="favorites-grid">
+                        <!-- 收藏的用户卡片将动态添加 -->
+                    </div>
+                </div>
+                
+                <!-- 喜欢我的列表 -->
+                <div class="matches-content" id="liked-by-content">
+                    <div class="matches-grid" id="liked-by-grid">
+                        <!-- 喜欢我的用户卡片将动态添加 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 消息页面 -->
+            <div id="messages-page" class="page">
+                <div class="messages-layout">
+                    <div class="conversations-list" id="conversations-list">
+                        <h2 class="page-title">消息</h2>
+                        <!-- 对话列表将动态添加 -->
+                    </div>
+                    <div class="chat-area" id="chat-area">
+                        <div class="chat-placeholder">
+                            <p>选择一个对话开始聊天</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个人资料页面 -->
+            <div id="profile-page" class="page">
+                <div class="profile-container">
+                    <h2 class="page-title">我的资料</h2>
+                    
+                    <!-- 头像上传 -->
+                    <div class="avatar-upload-section">
+                        <div class="avatar-preview">
+                            <img src="" alt="我的头像" id="my-photo" class="my-avatar">
+                        </div>
+                        <button type="button" class="edit-photo-btn" id="edit-photo-btn">📷 上传头像</button>
+                        <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                        <p class="upload-hint">支持 JPG、PNG、GIF、WEBP，不超过5MB</p>
+                    </div>
+                    
+                    <!-- 访客记录 -->
+                    <div class="visitors-section">
+                        <h3 class="section-subtitle">👁️ 谁看过我 <span class="visitors-count" id="visitors-count">0</span></h3>
+                        <div class="visitors-list" id="visitors-list">
+                            <!-- 访客列表将动态添加 -->
+                        </div>
+                        <button class="load-more-btn" id="load-visitors-btn" onclick="loadVisitors()">查看访客</button>
+                    </div>
+                    
+                    <!-- 黑名单管理 -->
+                    <div class="blacklist-section">
+                        <h3 class="section-subtitle">🚫 黑名单管理</h3>
+                        <button class="load-more-btn" onclick="showBlacklistModal()">查看黑名单</button>
+                    </div>
+                    
+                    <!-- 相册管理 -->
+                    <div class="photo-gallery-section">
+                        <h3 class="section-subtitle">📸 我的相册 <span class="photo-count" id="photo-count">0/9</span></h3>
+                        <p class="section-hint">最多上传9张照片，第一张为主图</p>
+                        <div class="photo-gallery-grid" id="photo-gallery-grid">
+                            <!-- 照片网格 -->
+                        </div>
+                        <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                    </div>
+                    <form class="profile-form" id="profile-form">
+                        <!-- 基本信息 -->
+                        <div class="form-section-title">📋 基本信息</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>姓名 <span class="required">*</span></label>
+                                <input type="text" id="profile-name" placeholder="输入你的名字" required>
+                            </div>
+                            <div class="form-group">
+                                <label>性别 <span class="required">*</span></label>
+                                <select id="profile-gender" required>
+                                    <option value="">选择性别</option>
+                                    <option value="男">男</option>
+                                    <option value="女">女</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>生日</label>
+                                <input type="date" id="profile-birthday" placeholder="选择生日">
+                            </div>
+                            <div class="form-group">
+                                <label>星座</label>
+                                <input type="text" id="profile-zodiac" placeholder="自动计算" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>身高 (cm)</label>
+                                <input type="number" id="profile-height" placeholder="例如：170" min="120" max="220">
+                            </div>
+                            <div class="form-group">
+                                <label>感情状态</label>
+                                <select id="profile-relationship-status">
+                                    <option value="">选择状态</option>
+                                    <option value="单身">单身</option>
+                                    <option value="离异">离异</option>
+                                    <option value="丧偶">丧偶</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 地域信息 -->
+                        <div class="form-section-title">📍 地域信息</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>所在地</label>
+                                <input type="text" id="profile-location" placeholder="例如：北京">
+                            </div>
+                            <div class="form-group">
+                                <label>家乡</label>
+                                <input type="text" id="profile-hometown" placeholder="例如：上海">
+                            </div>
+                        </div>
+
+                        <!-- 职业与学历 -->
+                        <div class="form-section-title">💼 职业与学历</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>职业</label>
+                                <select id="profile-occupation">
+                                    <option value="">选择职业</option>
+                                    <option value="学生">学生</option>
+                                    <option value="IT/互联网">IT/互联网</option>
+                                    <option value="金融">金融</option>
+                                    <option value="教育">教育</option>
+                                    <option value="医疗">医疗</option>
+                                    <option value="设计">设计</option>
+                                    <option value="市场营销">市场营销</option>
+                                    <option value="销售">销售</option>
+                                    <option value="行政">行政</option>
+                                    <option value="服务业">服务业</option>
+                                    <option value="制造业">制造业</option>
+                                    <option value="自由职业">自由职业</option>
+                                    <option value="创业">创业</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>学历</label>
+                                <select id="profile-education">
+                                    <option value="">选择学历</option>
+                                    <option value="高中">高中</option>
+                                    <option value="大专">大专</option>
+                                    <option value="本科">本科</option>
+                                    <option value="硕士">硕士</option>
+                                    <option value="博士">博士</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>月收入</label>
+                            <select id="profile-income-range">
+                                <option value="">选择收入范围</option>
+                                <option value="5k以下">5k以下</option>
+                                <option value="5k-10k">5k-10k</option>
+                                <option value="10k-20k">10k-20k</option>
+                                <option value="20k-30k">20k-30k</option>
+                                <option value="30k-50k">30k-50k</option>
+                                <option value="50k以上">50k以上</option>
+                            </select>
+                        </div>
+
+                        <!-- 生活习惯 -->
+                        <div class="form-section-title">🎯 生活习惯</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>性格</label>
+                                <select id="profile-personality">
+                                    <option value="">选择性格</option>
+                                    <option value="外向">外向</option>
+                                    <option value="内向">内向</option>
+                                    <option value="中性">中性</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>是否喝酒</label>
+                                <select id="profile-drinking">
+                                    <option value="">选择</option>
+                                    <option value="不喝">不喝</option>
+                                    <option value="偶尔">偶尔</option>
+                                    <option value="经常">经常</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>是否抽烟</label>
+                            <select id="profile-smoking">
+                                <option value="">选择</option>
+                                <option value="不抽">不抽</option>
+                                <option value="偶尔">偶尔</option>
+                                <option value="经常">经常</option>
+                            </select>
+                        </div>
+
+                        <!-- 个人简介 -->
+                        <div class="form-section-title">✨ 个人简介</div>
+                        <div class="form-group">
+                            <label>个人简介</label>
+                            <textarea id="profile-bio" rows="4" placeholder="介绍一下你自己..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>兴趣标签</label>
+                            <div class="tags-input">
+                                <input type="text" id="tag-input" placeholder="添加标签（按回车）">
+                                <div class="tags-container" id="tags-container"></div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="save-btn">💾 保存资料</button>
+                    </form>
+                    
+                    <!-- 退出登录 -->
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button type="button" class="edit-photo-btn" onclick="logout()" style="background: white; border: 2px solid #ff4458; color: #ff4458;">
+                            🚪 退出登录
+                        </button>
+                    </div>
+                    
+                    <!-- 法律声明链接 -->
+                    <div style="text-align: center; margin-top: 2rem; padding: 2rem 1rem 4rem; border-top: 1px solid #f0f0f0; background: white;">
+                        <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <a href="javascript:void(0)" onclick="showTermsModal()" style="color: #999; font-size: 0.9rem; text-decoration: none; transition: all 0.3s; padding: 0.5rem 1rem; border-radius: 8px;">
+                                用户协议
+                            </a>
+                            <a href="javascript:void(0)" onclick="showPrivacyModal()" style="color: #999; font-size: 0.9rem; text-decoration: none; transition: all 0.3s; padding: 0.5rem 1rem; border-radius: 8px;">
+                                隐私政策
+                            </a>
+                        </div>
+                        <p style="color: #ccc; font-size: 0.8rem; margin: 0;">© 2026 星辰社 版权所有</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 匹配成功弹窗 -->
+        <div class="match-modal" id="match-modal">
+            <div class="match-modal-content">
+                <h2>🎉 配对成功！</h2>
+                <div class="match-users">
+                    <img src="" alt="你" class="match-user-img" id="match-you">
+                    <span class="match-heart">❤️</span>
+                    <img src="" alt="对方" class="match-user-img" id="match-them">
+                </div>
+                <p class="match-message">你们互相喜欢！开始聊天吧</p>
+                <div class="match-actions">
+                    <button class="match-btn secondary" onclick="closeMatchModal()">继续浏览</button>
+                    <button class="match-btn primary" onclick="openChat()">发送消息</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 戳一戳弹窗 - 现代化升级 -->
+        <div class="poke-modal" id="poke-modal">
+            <div class="poke-modal-content">
+                <div class="poke-modal-header">
+                    <button class="poke-modal-close" onclick="closePokeModal()">×</button>
+                    <div class="poke-modal-icon">💫</div>
+                    <h2 class="poke-modal-title">戳一戳</h2>
+                    <p class="poke-limit-info" id="poke-limit-info">今日剩余次数：<span id="remaining-pokes">3</span>/3</p>
+                </div>
+                <div class="poke-modal-body">
+                    <div class="poke-messages-list" id="poke-messages-list">
+                        <!-- 问候语列表将动态生成 -->
+                    </div>
+                    <button class="poke-custom-btn" onclick="showCustomPokeMessage()">自定义消息</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 收到戳一戳通知 -->
+        <div class="poke-notification" id="poke-notification" style="display: none;">
+            <div class="poke-notification-content">
+                <img src="" alt="" class="poke-notification-avatar" id="poke-notification-avatar">
+                <div class="poke-notification-text">
+                    <strong id="poke-notification-name"></strong> 戳了你一下
+                    <p id="poke-notification-message"></p>
+                </div>
+                <button class="poke-notification-close" onclick="closePokeNotification()">×</button>
+           </div>
+       </div>
+
+       <!-- 黑名单弹窗 -->
+       <div class="poke-modal" id="blacklist-modal">
+           <div class="poke-modal-content" style="max-width: 500px;">
+               <button class="poke-modal-close" onclick="closeBlacklistModal()">×</button>
+               <h2>🚫 黑名单管理</h2>
+               <p class="poke-hint">已拉黑的用户将不会出现在推荐中</p>
+               <div class="blacklist-container" id="blacklist-container">
+                   <!-- 黑名单列表将动态生成 -->
+               </div>
+           </div>
+       </div>
+       
+       <!-- 用户协议弹窗（复用登录页的内容） -->
+       <div class="poke-modal" id="terms-modal">
+           <div class="poke-modal-content" style="max-width: 700px; max-height: 85vh; overflow: hidden; padding: 0; display: flex; flex-direction: column; background: white;">
+               <button class="poke-modal-close" onclick="closeTermsModal()">×</button>
+               <div style="padding: 2rem 2rem 1rem; flex-shrink: 0; background: white; border-radius: 28px 28px 0 0;">
+                   <h2 style="text-align: center; color: #667eea; margin: 0;">星辰社用户协议</h2>
+               </div>
+               
+               <div style="padding: 2rem; overflow-y: auto; flex: 1; line-height: 1.8; color: #666; font-size: 0.95rem; background: white;">
+                   <p style="text-align: right; color: #999; font-size: 0.85rem; margin: 1rem 0 3rem;">生效日期：2026年3月1日</p>
+                   
+                   <h3 style="color: #333; margin: 2rem 0 0.8rem; font-size: 1.2rem; font-weight: 700;">1. 服务条款的接受</h3>
+                   <p>欢迎使用星辰社！在使用本平台服务前，请仔细阅读本协议。一旦您点击"同意"或实际使用本服务，即表示您完全理解、接受并同意遵守本协议的全部条款。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">2. 服务说明</h3>
+                   <p>2.1 星辰社是一款互联网社交平台，为用户提供在线社交、信息交流等服务。</p>
+                   <p>2.2 本平台仅提供信息发布和交流工具，不参与用户间的任何实际交往活动。</p>
+                   <p>2.3 本平台有权根据业务需要调整、变更或终止服务内容。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">3. 用户资格与账号</h3>
+                   <p>3.1 <strong>您必须年满18周岁</strong>才能注册和使用本服务。</p>
+                   <p>3.2 您应提供真实、准确、完整的注册信息，并及时更新。</p>
+                   <p>3.3 您应妥善保管账号和密码，对账号下的所有行为承担责任。</p>
+                   <p>3.4 禁止一人注册多个账号、盗用他人账号或恶意注册。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">4. 用户行为规范</h3>
+                   <p>4.1 <strong>禁止行为</strong>：发布违法违规、暴力、色情、诈骗、骚扰、侵权等不良内容。</p>
+                   <p>4.2 <strong>文明使用</strong>：应尊重他人，文明交流，不得进行人身攻击或歧视。</p>
+                   <p>4.3 <strong>诚信原则</strong>：发布的个人信息应真实准确，不得虚构或夸大。</p>
+                   <p>4.4 <strong>禁止商业行为</strong>：未经许可不得在平台进行商业推广或营销活动。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">5. 知识产权</h3>
+                   <p>5.1 本平台的设计、代码、商标等知识产权归平台所有。</p>
+                   <p>5.2 用户上传的内容版权归用户所有，但授权平台在服务范围内使用。</p>
+                   <p>5.3 未经许可，禁止任何形式的复制、传播、修改平台内容。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">6. 免责声明</h3>
+                   <p>6.1 <strong>信息真实性</strong>：平台不对用户提供信息的真实性、准确性负责。</p>
+                   <p>6.2 <strong>线下交往</strong>：用户线下见面产生的任何纠纷、损失与平台无关。</p>
+                   <p>6.3 <strong>第三方行为</strong>：对于用户之间的纠纷、诈骗等行为，平台不承担责任。</p>
+                   <p>6.4 <strong>服务中断</strong>：因技术故障、维护、不可抗力等导致的服务中断，平台不承担责任。</p>
+                   <p>6.5 <strong>数据丢失</strong>：因不可抗力等原因造成的数据丢失，平台不承担责任。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">7. 违规处理</h3>
+                   <p>7.1 对违反本协议的用户，平台有权采取警告、限制功能、封禁账号等措施。</p>
+                   <p>7.2 对于严重违法违规行为，平台将配合司法机关依法处理。</p>
+                   <p>7.3 因违规被封禁的账号，平台不承担任何补偿责任。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">8. 协议变更</h3>
+                   <p>8.1 平台有权随时修改本协议，修改后的协议将在平台公示。</p>
+                   <p>8.2 用户继续使用服务即视为接受修改后的协议。</p>
+                   <p>8.3 如不同意修改内容，用户有权停止使用服务。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">9. 法律适用与争议解决</h3>
+                   <p>9.1 本协议适用中华人民共和国法律。</p>
+                   <p>9.2 因本协议产生的争议，双方应友好协商解决；协商不成的，可向平台所在地人民法院提起诉讼。</p>
+                   
+                   <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; border-left: 4px solid #667eea;">
+                       <p style="margin: 0; color: #333; font-weight: 500;">温馨提示</p>
+                       <p style="margin: 0.5rem 0 0; font-size: 0.9rem;">请您务必审慎阅读、充分理解各条款内容，特别是免责条款及对您权利的限制。如有疑问，请在使用前咨询专业人士。</p>
+                   </div>
+               </div>
+           </div>
+       </div>
+
+       <!-- 隐私政策弹窗 -->
+       <div class="poke-modal" id="privacy-modal">
+           <div class="poke-modal-content" style="max-width: 700px; max-height: 85vh; overflow: hidden; padding: 0; display: flex; flex-direction: column; background: white;">
+               <button class="poke-modal-close" onclick="closePrivacyModal()">×</button>
+               <div style="padding: 2rem 2rem 1rem; flex-shrink: 0; background: white; border-radius: 28px 28px 0 0;">
+                   <h2 style="text-align: center; color: #667eea; margin: 0;">隐私政策</h2>
+               </div>
+               
+               <div style="padding: 2rem; overflow-y: auto; flex: 1; line-height: 1.8; color: #666; font-size: 0.95rem; background: white;">
+                   <p style="text-align: right; color: #999; font-size: 0.85rem; margin: 1rem 0 3rem;">生效日期：2026年3月1日</p>
+                   
+                   <h3 style="color: #333; margin: 2rem 0 0.8rem; font-size: 1.2rem; font-weight: 700;">1. 我们收集的信息</h3>
+                   <p>1.1 <strong>注册信息</strong>：用户名、密码、昵称、年龄、性别、所在地等。</p>
+                   <p>1.2 <strong>资料信息</strong>：头像、相册、个人简介、职业、学历等您主动提供的信息。</p>
+                   <p>1.3 <strong>行为信息</strong>：浏览记录、互动行为、匹配记录等。</p>
+                   <p>1.4 <strong>设备信息</strong>：设备型号、操作系统、IP地址等。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">2. 信息使用目的</h3>
+                   <p>2.1 提供社交匹配和交流服务</p>
+                   <p>2.2 改善用户体验和服务质量</p>
+                   <p>2.3 保障平台安全和防范违规行为</p>
+                   <p>2.4 发送服务通知和更新信息</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">3. 信息共享</h3>
+                   <p>3.1 <strong>平台内展示</strong>：您的基本资料和照片将向其他用户展示，以实现社交功能。</p>
+                   <p>3.2 <strong>第三方服务</strong>：我们不会向第三方出售您的个人信息。</p>
+                   <p>3.3 <strong>法律要求</strong>：在法律要求或司法程序需要时，可能披露您的信息。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">4. 信息安全</h3>
+                   <p>4.1 我们采用业界标准的安全技术保护您的信息。</p>
+                   <p>4.2 您的密码经过加密存储，我们无法查看。</p>
+                   <p>4.3 请妥善保管您的账号和密码，不要泄露给他人。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">5. 您的权利</h3>
+                   <p>5.1 <strong>访问权</strong>：您可以随时查看和修改个人资料。</p>
+                   <p>5.2 <strong>删除权</strong>：您可以删除上传的照片和内容。</p>
+                   <p>5.3 <strong>注销权</strong>：您可以申请注销账号，我们将删除您的个人信息。</p>
+                   <p>5.4 <strong>拒绝权</strong>：您可以拒绝某些信息的收集和使用。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">6. 未成年人保护</h3>
+                   <p>6.1 本平台仅面向18周岁及以上用户。</p>
+                   <p>6.2 我们不会故意收集未成年人的个人信息。</p>
+                   <p>6.3 如发现未成年人使用本服务，我们将立即删除相关信息并封禁账号。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">7. Cookie使用</h3>
+                   <p>7.1 我们使用Cookie技术改善用户体验。</p>
+                   <p>7.2 您可以在浏览器设置中管理Cookie。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">8. 政策变更</h3>
+                   <p>8.1 我们可能不时更新本隐私政策。</p>
+                   <p>8.2 重大变更将通过平台公告或邮件通知您。</p>
+                   <p>8.3 继续使用服务即表示接受更新后的政策。</p>
+                   
+                   <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">9. 联系我们</h3>
+                   <p>如对本隐私政策有任何疑问或建议，请通过平台客服联系我们。</p>
+                   
+                   <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; border-left: 4px solid #4caf50;">
+                       <p style="margin: 0; color: #2e7d32; font-weight: 500;">⚠️ 重要提示</p>
+                       <p style="margin: 0.5rem 0 0; color: #388e3c; font-size: 0.9rem;">• 请勿向陌生人透露银行卡、密码等敏感信息<br>• 请勿轻易向陌生人转账或借款<br>• 首次见面请选择公共场所，并告知亲友<br>• 如遇诈骗或不法行为，请立即报警</p>
+                   </div>
+               </div>
+           </div>
+       </div>
+   </div>
+
+   <script src="/socket.io/socket.io.js"></script>
+    <script src="app-mysql.js"></script>
+</body>
+</html>

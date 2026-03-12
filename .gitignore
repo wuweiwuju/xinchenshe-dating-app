@@ -1,0 +1,51 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# 环境变量（包含敏感信息）
+.env
+
+# 上传的文件（用户数据）
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# 数据库备份
+*.sql.backup
+*.sql.bak
+
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志文件
+logs/
+*.log
+
+# 临时文件
+tmp/
+temp/
+.cache/
+
+# Android/iOS 构建文件
+android/app/build/
+android/.gradle/
+ios/build/
+*.apk
+*.ipa
+
+# Capacitor
+.capacitor/

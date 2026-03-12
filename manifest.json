@@ -1,0 +1,16 @@
+{
+  "name": "星辰社",
+  "short_name": "星辰社",
+  "description": "遇见对的人，从这里开始",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [],
+  "categories": ["social", "lifestyle"],
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成默认图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            display: none;
+        }
+        .preview {
+            margin: 20px 0;
+        }
+        .preview img {
+            width: 128px;
+            height: 128px;
+            border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .info {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 星辰社 - 默认图标生成器</h1>
+    <p>自动生成8种尺寸的漂亮图标</p>
+    
+    <div class="preview">
+        <h3>图标预览：</h3>
+        <img id="previewImg" alt="图标预览">
+    </div>
+    
+    <button onclick="generateIcons()">🎨 生成所有图标</button>
+    <button onclick="location.reload()">🔄 重新生成</button>
+    
+    <div class="info">
+        <h3>📋 说明：</h3>
+        <ul>
+            <li>✅ 自动生成8种尺寸（72-512px）</li>
+            <li>✅ 渐变紫色背景</li>
+            <li>✅ 爱心图标设计</li>
+            <li>✅ 现代简约风格</li>
+            <li>✅ 高分辨率清晰</li>
+        </ul>
+        <p><strong>使用方法：</strong></p>
+        <ol>
+            <li>点击"生成所有图标"按钮</li>
+            <li>浏览器会自动下载8个图标文件</li>
+            <li>将图标文件放到项目根目录</li>
+            <li>重启服务器即可生效</li>
+        </ol>
+    </div>
+    
+    <canvas id="canvas"></canvas>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        
+        function createIcon(size) {
+            const canvas = document.getElementById('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // 创建渐变背景
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // 绘制爱心
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const heartSize = size * 0.4;
+            
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            
+            // 爱心路径
+            const topCurveHeight = heartSize * 0.3;
+            ctx.moveTo(centerX, centerY + topCurveHeight);
+            
+            // 左半心
+            ctx.bezierCurveTo(
+                centerX, centerY - topCurveHeight,
+                centerX - heartSize / 2, centerY - topCurveHeight,
+                centerX - heartSize / 2, centerY + topCurveHeight * 0.5
+            );
+            ctx.bezierCurveTo(
+                centerX - heartSize / 2, centerY + heartSize / 2,
+                centerX, centerY + heartSize * 0.8,
+                centerX, centerY + heartSize
+            );
+            
+            // 右半心
+            ctx.bezierCurveTo(
+                centerX, centerY + heartSize * 0.8,
+                centerX + heartSize / 2, centerY + heartSize / 2,
+                centerX + heartSize / 2, centerY + topCurveHeight * 0.5
+            );
+            ctx.bezierCurveTo(
+                centerX + heartSize / 2, centerY - topCurveHeight,
+                centerX, centerY - topCurveHeight,
+                centerX, centerY + topCurveHeight
+            );
+            
+            ctx.fill();
+            
+            // 添加发光效果
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+            ctx.shadowBlur = size * 0.05;
+            ctx.fill();
+            
+            return canvas;
+        }
+        
+        function downloadIcon(canvas, filename) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    setTimeout(resolve, 500);
+                }, 'image/png');
+            });
+        }
+        
+        async function generateIcons() {
+            const button = event.target;
+            button.disabled = true;
+            button.textContent = '⏳ 生成中...';
+            
+            for (let i = 0; i < sizes.length; i++) {
+                const size = sizes[i];
+                const canvas = createIcon(size);
+                const filename = `icon-${size}x${size}.png`;
+                await downloadIcon(canvas, filename);
+                button.textContent = `⏳ 生成中... (${i + 1}/${sizes.length})`;
+            }
+            
+            button.textContent = '✅ 生成完成！';
+            setTimeout(() => {
+                button.disabled = false;
+                button.textContent = '🎨 重新生成';
+            }, 2000);
+        }
+        
+        // 页面加载时显示预览
+        window.onload = function() {
+            const canvas = createIcon(256);
+            const preview = document.getElementById('previewImg');
+            preview.src = canvas.toDataURL();
+        };
+    </script>
+</body>
+</html>

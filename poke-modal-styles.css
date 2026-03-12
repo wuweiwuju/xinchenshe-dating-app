@@ -1,0 +1,295 @@
+/* ==================== 戳一戳弹窗 - 现代化升级 ==================== */
+.poke-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.poke-modal.show {
+    display: flex;
+    animation: pokeModalFadeIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pokeModalFadeIn {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+    to {
+        opacity: 1;
+        backdrop-filter: blur(10px);
+    }
+}
+
+.poke-modal-content {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8F9FF 100%);
+    padding: 0;
+    border-radius: 32px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 85vh;
+    overflow: hidden;
+    position: relative;
+    animation: pokeContentSlideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+@keyframes pokeContentSlideIn {
+    from {
+        transform: scale(0.8) translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 装饰性背景波浪 */
+.poke-modal-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 180px;
+    background: linear-gradient(135deg, #FF6B9D 0%, #C06C84 50%, #6C5B7B 100%);
+    border-radius: 32px 32px 0 0;
+    z-index: 0;
+}
+
+.poke-modal-content::after {
+    content: '';
+    position: absolute;
+    top: 150px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: white;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    z-index: 1;
+}
+
+.poke-modal-header {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem 2rem 1.5rem;
+    color: white;
+}
+
+.poke-modal-icon {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+    animation: pokeIconBounce 2s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes pokeIconBounce {
+    0%, 100% {
+        transform: translateY(0) rotate(-10deg);
+    }
+    50% {
+        transform: translateY(-10px) rotate(10deg);
+    }
+}
+
+.poke-modal-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0.5rem 0 0.8rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.poke-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    border: none;
+    font-size: 1.5rem;
+    color: white;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+}
+
+.poke-modal-close:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: rotate(90deg) scale(1.1);
+}
+
+.poke-modal-body {
+    position: relative;
+    z-index: 2;
+    padding: 1rem 2rem 2rem;
+    overflow-y: auto;
+    max-height: calc(85vh - 200px);
+}
+
+/* 自定义滚动条 */
+.poke-modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.poke-modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.poke-modal-body::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #FF6B9D 0%, #C06C84 100%);
+    border-radius: 10px;
+}
+
+.poke-limit-info {
+    text-align: center;
+    background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+    color: #F57C00;
+    font-weight: 700;
+    padding: 0.8rem 1.2rem;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #FFB74D;
+    box-shadow: 0 4px 12px rgba(245, 124, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.poke-limit-info::before {
+    content: '⏰';
+    font-size: 1.2rem;
+}
+
+.poke-messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+}
+
+.poke-message-item {
+    padding: 1.2rem 1.4rem;
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid rgba(102, 126, 234, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+    font-weight: 500;
+    color: #2C3E50;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.poke-message-item::before {
+    content: '💌';
+    font-size: 1.8rem;
+    opacity: 0.8;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.poke-message-item::after {
+    content: '→';
+    position: absolute;
+    right: 1.5rem;
+    font-size: 1.2rem;
+    background: linear-gradient(135deg, #FF6B9D 0%, #C06C84 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.poke-message-item:hover {
+    transform: translateX(5px) scale(1.02);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+    border-color: #FF6B9D;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+}
+
+.poke-message-item:hover::before {
+    transform: scale(1.2) rotate(-10deg);
+}
+
+.poke-message-item:hover::after {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.poke-message-item:active {
+    transform: translateX(5px) scale(0.98);
+}
+
+.poke-custom-btn {
+    width: 100%;
+    padding: 1.2rem;
+    background: white;
+    border: 3px dashed #FF6B9D;
+    color: #FF6B9D;
+    border-radius: 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.poke-custom-btn::before {
+    content: '✍️';
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.poke-custom-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF6B9D 0%, #C06C84 100%);
+    transition: all 0.5s ease;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+}
+
+.poke-custom-btn:hover {
+    color: white;
+    border-style: solid;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255, 107, 157, 0.4);
+}
+
+.poke-custom-btn:hover::after {
+    width: 120%;
+    height: 200%;
+}

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 / 注册 - 星辰社</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 90%;
+            max-width: 900px;
+            display: flex;
+        }
+
+        .auth-left {
+            flex: 1;
+            padding: 3rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-left h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .auth-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .auth-right {
+            flex: 1;
+            padding: 3rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .auth-tab {
+            padding: 1rem 2rem;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #d32f2f;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            background: #e6ffe6;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+            }
+
+            .auth-left {
+                padding: 2rem;
+            }
+
+            .auth-right {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <h1>🌟 星辰社</h1>
+            <p>每个人都是独特的星辰<br>在这里遇见你的星光</p>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">登录</button>
+                <button class="auth-tab" onclick="switchTab('register')">注册</button>
+            </div>
+
+            <div class="error-message" id="error-message"></div>
+            <div class="success-message" id="success-message"></div>
+
+            <!-- 登录表单 -->
+            <form class="auth-form active" id="login-form">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="submit-btn">登录</button>
+            </form>
+
+            <!-- 注册表单 -->
+            <form class="auth-form" id="register-form">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="register-username" placeholder="请输入用户名（唯一）" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="register-password" placeholder="请输入密码（至少6位）" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="register-name" placeholder="请输入昵称" required>
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="number" id="register-age" placeholder="请输入年龄" required min="18" max="100">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="register-gender" style="width: 100%; padding: 0.8rem; border: 2px solid #f0f0f0; border-radius: 10px; font-size: 1rem;" required>
+                        <option value="">请选择性别</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>所在地</label>
+                    <input type="text" id="register-location" placeholder="请输入所在城市" required>
+                </div>
+                
+                <!-- 用户协议同意 -->
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: flex-start; cursor: pointer; font-weight: normal; font-size: 0.9rem; color: #666; line-height: 1.6;">
+                        <input type="checkbox" id="agree-terms" required style="margin-right: 0.5rem; margin-top: 0.2rem; width: auto; cursor: pointer;">
+                        <span>
+                            我已年满18周岁，已阅读并同意
+                            <a href="javascript:void(0)" onclick="showTermsModal()" style="color: #667eea; text-decoration: none; font-weight: 500;">《星辰社用户协议》</a>
+                            和
+                            <a href="javascript:void(0)" onclick="showPrivacyModal()" style="color: #667eea; text-decoration: none; font-weight: 500;">《隐私政策》</a>
+                        </span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="submit-btn">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.protocol + '//' + window.location.host + '/api';
+
+        function switchTab(tab) {
+            // 切换标签
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('register-form').classList.add('active');
+            }
+
+            // 清除消息
+            hideMessages();
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        // 登录表单提交
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMessages();
+
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // 保存token和用户信息
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // 直接保存服务器返回的sessionToken（最可靠）
+                    if (data.sessionToken) {
+                        localStorage.setItem('sessionToken', data.sessionToken);
+                        console.log('✅ SessionToken已保存:', data.sessionToken.substring(0, 8) + '...');
+                    } else {
+                        console.warn('⚠️ 服务器未返回sessionToken');
+                    }
+                    
+                    showSuccess('登录成功！正在跳转...');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    showError(data.error || '登录失败，请检查用户名和密码');
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showError('网络错误，请确保服务器正在运行');
+            }
+        });
+
+        // 显示用户协议
+        function showTermsModal() {
+            const modal = document.getElementById('terms-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        // 显示隐私政策
+        function showPrivacyModal() {
+            const modal = document.getElementById('privacy-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // 注册表单提交
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMessages();
+
+            // 检查是否同意协议
+            const agreeTerms = document.getElementById('agree-terms').checked;
+            if (!agreeTerms) {
+                showError('请阅读并同意用户协议和隐私政策');
+                return;
+            }
+
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const name = document.getElementById('register-name').value;
+            const age = parseInt(document.getElementById('register-age').value);
+            const gender = document.getElementById('register-gender').value;
+            const location = document.getElementById('register-location').value;
+            
+            // 年龄验证
+            if (age < 18) {
+                showError('抱歉，您必须年满18周岁才能注册');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        name,
+                        age,
+                        gender,
+                        location,
+                        bio: `你好，我是${name}，来自${location}。`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess('注册成功！请登录');
+                    setTimeout(() => {
+                        switchTab('login');
+                        document.getElementById('login-username').value = username;
+                    }, 1500);
+                } else {
+                    showError(data.error || '注册失败，请重试');
+                }
+            } catch (error) {
+                console.error('注册错误:', error);
+                showError('网络错误，请确保服务器正在运行');
+            }
+        });
+
+        // 页面加载时检查是否已登录
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                // 已登录，直接跳转
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+
+    <!-- 用户协议弹窗 -->
+    <div id="terms-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 20px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 2rem; position: relative;">
+            <button onclick="closeModal('terms-modal')" style="position: absolute; top: 1rem; right: 1rem; width: 35px; height: 35px; border: none; background: #f0f0f0; border-radius: 50%; font-size: 1.5rem; cursor: pointer; color: #666; line-height: 1;">×</button>
+            
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 1.5rem;">星辰社用户协议</h2>
+            
+            <div style="line-height: 1.8; color: #666; font-size: 0.95rem;">
+                <p style="text-align: right; color: #999; font-size: 0.85rem; margin-bottom: 1.5rem;">生效日期：2026年3月1日</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">1. 服务条款的接受</h3>
+                <p>欢迎使用星辰社！在使用本平台服务前，请仔细阅读本协议。一旦您点击"同意"或实际使用本服务，即表示您完全理解、接受并同意遵守本协议的全部条款。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">2. 服务说明</h3>
+                <p>2.1 星辰社是一款互联网社交平台，为用户提供在线社交、信息交流等服务。</p>
+                <p>2.2 本平台仅提供信息发布和交流工具，不参与用户间的任何实际交往活动。</p>
+                <p>2.3 本平台有权根据业务需要调整、变更或终止服务内容。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">3. 用户资格与账号</h3>
+                <p>3.1 <strong>您必须年满18周岁</strong>才能注册和使用本服务。</p>
+                <p>3.2 您应提供真实、准确、完整的注册信息，并及时更新。</p>
+                <p>3.3 您应妥善保管账号和密码，对账号下的所有行为承担责任。</p>
+                <p>3.4 禁止一人注册多个账号、盗用他人账号或恶意注册。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">4. 用户行为规范</h3>
+                <p>4.1 <strong>禁止行为</strong>：发布违法违规、暴力、色情、诈骗、骚扰、侵权等不良内容。</p>
+                <p>4.2 <strong>文明使用</strong>：应尊重他人，文明交流，不得进行人身攻击或歧视。</p>
+                <p>4.3 <strong>诚信原则</strong>：发布的个人信息应真实准确，不得虚构或夸大。</p>
+                <p>4.4 <strong>禁止商业行为</strong>：未经许可不得在平台进行商业推广或营销活动。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">5. 知识产权</h3>
+                <p>5.1 本平台的设计、代码、商标等知识产权归平台所有。</p>
+                <p>5.2 用户上传的内容版权归用户所有，但授权平台在服务范围内使用。</p>
+                <p>5.3 未经许可，禁止任何形式的复制、传播、修改平台内容。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">6. 免责声明</h3>
+                <p>6.1 <strong>信息真实性</strong>：平台不对用户提供信息的真实性、准确性负责。</p>
+                <p>6.2 <strong>线下交往</strong>：用户线下见面产生的任何纠纷、损失与平台无关。</p>
+                <p>6.3 <strong>第三方行为</strong>：对于用户之间的纠纷、诈骗等行为，平台不承担责任。</p>
+                <p>6.4 <strong>服务中断</strong>：因技术故障、维护、不可抗力等导致的服务中断，平台不承担责任。</p>
+                <p>6.5 <strong>数据丢失</strong>：因不可抗力等原因造成的数据丢失，平台不承担责任。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">7. 违规处理</h3>
+                <p>7.1 对违反本协议的用户，平台有权采取警告、限制功能、封禁账号等措施。</p>
+                <p>7.2 对于严重违法违规行为，平台将配合司法机关依法处理。</p>
+                <p>7.3 因违规被封禁的账号，平台不承担任何补偿责任。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">8. 协议变更</h3>
+                <p>8.1 平台有权随时修改本协议，修改后的协议将在平台公示。</p>
+                <p>8.2 用户继续使用服务即视为接受修改后的协议。</p>
+                <p>8.3 如不同意修改内容，用户有权停止使用服务。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">9. 法律适用与争议解决</h3>
+                <p>9.1 本协议适用中华人民共和国法律。</p>
+                <p>9.2 因本协议产生的争议，双方应友好协商解决；协商不成的，可向平台所在地人民法院提起诉讼。</p>
+                
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; border-left: 4px solid #667eea;">
+                    <p style="margin: 0; color: #333; font-weight: 500;">温馨提示</p>
+                    <p style="margin: 0.5rem 0 0; font-size: 0.9rem;">请您务必审慎阅读、充分理解各条款内容，特别是免责条款及对您权利的限制。如有疑问，请在使用前咨询专业人士。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐私政策弹窗 -->
+    <div id="privacy-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 20px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 2rem; position: relative;">
+            <button onclick="closeModal('privacy-modal')" style="position: absolute; top: 1rem; right: 1rem; width: 35px; height: 35px; border: none; background: #f0f0f0; border-radius: 50%; font-size: 1.5rem; cursor: pointer; color: #666; line-height: 1;">×</button>
+            
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 1.5rem;">隐私政策</h2>
+            
+            <div style="line-height: 1.8; color: #666; font-size: 0.95rem;">
+                <p style="text-align: right; color: #999; font-size: 0.85rem; margin-bottom: 1.5rem;">生效日期：2026年3月1日</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">1. 我们收集的信息</h3>
+                <p>1.1 <strong>注册信息</strong>：用户名、密码、昵称、年龄、性别、所在地等。</p>
+                <p>1.2 <strong>资料信息</strong>：头像、相册、个人简介、职业、学历等您主动提供的信息。</p>
+                <p>1.3 <strong>行为信息</strong>：浏览记录、互动行为、匹配记录等。</p>
+                <p>1.4 <strong>设备信息</strong>：设备型号、操作系统、IP地址等。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">2. 信息使用目的</h3>
+                <p>2.1 提供社交匹配和交流服务</p>
+                <p>2.2 改善用户体验和服务质量</p>
+                <p>2.3 保障平台安全和防范违规行为</p>
+                <p>2.4 发送服务通知和更新信息</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">3. 信息共享</h3>
+                <p>3.1 <strong>平台内展示</strong>：您的基本资料和照片将向其他用户展示，以实现社交功能。</p>
+                <p>3.2 <strong>第三方服务</strong>：我们不会向第三方出售您的个人信息。</p>
+                <p>3.3 <strong>法律要求</strong>：在法律要求或司法程序需要时，可能披露您的信息。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">4. 信息安全</h3>
+                <p>4.1 我们采用业界标准的安全技术保护您的信息。</p>
+                <p>4.2 您的密码经过加密存储，我们无法查看。</p>
+                <p>4.3 请妥善保管您的账号和密码，不要泄露给他人。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">5. 您的权利</h3>
+                <p>5.1 <strong>访问权</strong>：您可以随时查看和修改个人资料。</p>
+                <p>5.2 <strong>删除权</strong>：您可以删除上传的照片和内容。</p>
+                <p>5.3 <strong>注销权</strong>：您可以申请注销账号，我们将删除您的个人信息。</p>
+                <p>5.4 <strong>拒绝权</strong>：您可以拒绝某些信息的收集和使用。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">6. 未成年人保护</h3>
+                <p>6.1 本平台仅面向18周岁及以上用户。</p>
+                <p>6.2 我们不会故意收集未成年人的个人信息。</p>
+                <p>6.3 如发现未成年人使用本服务，我们将立即删除相关信息并封禁账号。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">7. Cookie使用</h3>
+                <p>7.1 我们使用Cookie技术改善用户体验。</p>
+                <p>7.2 您可以在浏览器设置中管理Cookie。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">8. 政策变更</h3>
+                <p>8.1 我们可能不时更新本隐私政策。</p>
+                <p>8.2 重大变更将通过平台公告或邮件通知您。</p>
+                <p>8.3 继续使用服务即表示接受更新后的政策。</p>
+                
+                <h3 style="color: #333; margin: 1.5rem 0 0.8rem;">9. 联系我们</h3>
+                <p>如对本隐私政策有任何疑问或建议，请通过平台客服联系我们。</p>
+                
+                <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; border-left: 4px solid #4caf50;">
+                    <p style="margin: 0; color: #2e7d32; font-weight: 500;">⚠️ 重要提示</p>
+                    <p style="margin: 0.5rem 0 0; color: #388e3c; font-size: 0.9rem;">• 请勿向陌生人透露银行卡、密码等敏感信息<br>• 请勿轻易向陌生人转账或借款<br>• 首次见面请选择公共场所，并告知亲友<br>• 如遇诈骗或不法行为，请立即报警</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">星辰社</string>
+    <string name="title_activity_main">星辰社</string>
+    <string name="package_name">com.xinchenshe.dating</string>
+    <string name="custom_url_scheme">com.xinchenshe.dating</string>
+</resources>
